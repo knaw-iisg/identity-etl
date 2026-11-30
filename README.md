@@ -5,8 +5,8 @@ organizations) across the other IISG pipelines and external registries
 (Wikidata, VIAF, ISNI, GND, ROR, ...), mapped to `sdo:sameAs` RDF --
 alongside
 [biblio-etl](https://github.com/knaw-iisg/biblio-etl),
+[archive-marc-etl](https://github.com/knaw-iisg/archive-marc-etl),
 [archive-etl](https://github.com/knaw-iisg/archive-etl),
-[findingaid-etl](https://github.com/knaw-iisg/findingaid-etl),
 [authorities-etl](https://github.com/knaw-iisg/authorities-etl),
 [dataverse-etl](https://github.com/knaw-iisg/dataverse-etl),
 [orcid-etl](https://github.com/knaw-iisg/orcid-etl) and
