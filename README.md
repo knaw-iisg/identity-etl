@@ -148,7 +148,7 @@ The entity's own URI is classified by scheme (`URI_SCHEME_FIELDS`):
 `authority/person/`+`authority/organization/` -> `authority:`,
 `orcid.org/` -> `orcid:`, `ror.org/` -> `ror:`, `viaf.org/` -> `viaf:`,
 `isni.org/` -> `isni:`, `d-nb.info/gnd/` -> `gnd:`, `id.loc.gov/` ->
-`lcauth:`. Anything else -- a `dataverse-etl` `#creator-<hash>`/
+`lcauth:`, `id/archive-name/` -> `archive_name:`. Anything else -- a `dataverse-etl` `#creator-<hash>`/
 `#org-<hash>` fragment, an `orcid-etl` `urn:orcidgraph:org:` fallback for
 an organization with no ROR -- gets an id and a name, nothing else; that
 URI isn't a real external identifier, just the pipeline's own internal
@@ -166,6 +166,39 @@ already created): 555,609 distinct entities total, 544,433 newly minted
 and `yaml.safe_load`-ing the whole file takes ~100s -- both fine for an
 occasional batch job, but worth knowing before reaching for this inside
 something latency-sensitive.
+
+### Archive headings join their authority's entry
+
+archive-etl gives every creator and subject heading in a finding aid an
+`archive-name:` IRI (`https://iisg.amsterdam/id/archive-name/<tag>-<hash>`),
+shared by every archive that uses the heading. authorities-etl matches
+those headings to IISG authority records, VIAF and Wikidata, and asserts
+each match as `sdo:sameAs` with its PROV-O provenance (see its
+`static/archive-names/README.md`).
+
+A heading is a `sdo:Person`/`sdo:Organization` node like any other, so
+without more it would get a hub of its own, next to the hub of the
+authority it was matched to. Instead `mint_all_entities.py` reads those
+`sdo:sameAs` links (outside the identity graph) and, when one points at
+an identifier an entry already owns, of the same type, adds the heading
+to that entry as `archive_name`. The authority link is tried first, then
+the rest; VIAF and Wikidata links are compared in identities.yaml's own
+spelling (`https://viaf.org/viaf/<n>`, `https://www.wikidata.org/wiki/Q<n>`).
+Headings come after every other entity in a run, so an authority minted
+in the same run can still take its heading. Nothing is matched here: the
+match is authorities-etl's.
+
+A heading without such a link, or whose entry already has an
+`archive_name`, still gets its own entry (one value per field). Measured
+against identities.yaml (555,573 entries) and authorities-etl's first
+match (4,877 Person/Organization headings): 4,869 join an existing entry;
+8 get their own: 2 are a second heading for an authority that already
+took one; 5 point at an authority record that isn't in identities.yaml
+yet (they join in a run that mints it); 1 is linked only to a VIAF and a
+Wikidata item that no entry has.
+
+A heading that already has an entry keeps it on later runs, even if a
+later match links it elsewhere: ids are never reassigned.
 
 ## Growing the crosswalk: VIAF-linked authority records
 
