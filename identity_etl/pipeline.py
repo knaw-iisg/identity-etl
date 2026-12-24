@@ -171,7 +171,7 @@ def build_graph(entries: list[dict]) -> Graph:
 
 # Field order used when writing identities.yaml by hand (not through
 # yaml.dump -- see yaml_quote/append_entries below for why).
-FIELD_ORDER = ("authority", "viaf", "wikidata", "isni", "gnd", "lcauth", "orcid", "ror")
+FIELD_ORDER = ("authority", "viaf", "wikidata", "isni", "gnd", "lcauth", "orcid", "ror", "archive_name")
 
 
 def yaml_quote(value: str) -> str:
